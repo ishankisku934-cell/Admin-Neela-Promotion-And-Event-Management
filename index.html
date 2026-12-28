@@ -1,0 +1,1921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: http://127.0.0.1:5000 http://localhost:5000; connect-src 'self' https: http://127.0.0.1:5000 http://localhost:5000; base-uri 'self'; form-action 'self'; object-src 'none';" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEELA Admin Console — Event Management &amp; Offline Promotions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #06070A;
+      --surface: #0D0F16;
+      --surface-2: #141722;
+      --surface-3: #1B1F2E;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #F5F7FA;
+      --muted: #9AA3B5;
+      --accent: #FF5A1F;
+      --accent-hover: #FF7340;
+      --accent-soft: rgba(255, 90, 31, 0.14);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --blue: #3B82F6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --radius: 14px;
+      --sidebar-w: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Login Overlay */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(600px 400px at 15% 10%, rgba(255, 90, 31, 0.16), transparent 70%),
+        radial-gradient(500px 400px at 85% 90%, rgba(59, 130, 246, 0.10), transparent 70%),
+        var(--bg);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .brand-mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #FF8A3D);
+      display: grid;
+      place-items: center;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .login-card h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .login-card p.desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.16);
+    }
+    .textarea {
+      resize: vertical;
+      min-height: 84px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--surface-2);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34D399;
+    }
+    .btn-green:hover:not(:disabled) { background: rgba(16, 185, 129, 0.24); }
+    .btn-red {
+      background: var(--red-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #F87171;
+    }
+    .btn-red:hover:not(:disabled) { background: rgba(239, 68, 68, 0.24); }
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: #FBBF24;
+    }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+    .btn-full { width: 100%; }
+
+    /* App Shell */
+    .app-shell {
+      display: none;
+      min-height: 100vh;
+    }
+    .app-shell.active {
+      display: flex;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: var(--sidebar-w);
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 40;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-header {
+      padding: 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-group-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 10px 12px 4px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--muted);
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: #FF8C61;
+      font-weight: 600;
+    }
+    .nav-badge {
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .sidebar-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .admin-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .admin-name {
+      font-size: 13px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .admin-role {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(6, 7, 10, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+    }
+    .page-title {
+      font-size: 18px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+    .dot.online { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); }
+
+    .content-body {
+      padding: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .kpi-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Section Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 720px;
+    }
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-pending { background: var(--amber-soft); color: #FBBF24; }
+    .badge-approved, .badge-verified, .badge-published, .badge-paid { background: var(--green-soft); color: #34D399; }
+    .badge-rejected, .badge-hidden { background: var(--red-soft); color: #F87171; }
+    .badge-info { background: var(--blue-soft); color: #60A5FA; }
+    .badge-muted { background: var(--surface-3); color: var(--muted); }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    /* Grid layouts */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .portfolio-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .portfolio-card img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      background: #10131C;
+    }
+    .portfolio-card-body {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .portfolio-card-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .portfolio-card-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .modal-close {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 80;
+      padding: 12px 18px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      transform: translateY(120px);
+      opacity: 0;
+      transition: all 0.25s ease;
+      max-width: 380px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: rgba(16, 185, 129, 0.5); }
+    .toast.error { border-color: rgba(239, 68, 68, 0.5); }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+    .alert-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      line-height: 1.45;
+    }
+    .alert-error {
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #FCA5A5;
+    }
+    .alert-info {
+      background: var(--blue-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93C5FD;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 35;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    @media (max-width: 960px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .content-body { padding: 16px; }
+      .topbar { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= SECURE ADMIN LOGIN ================= -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-lockup">
+        <div class="brand-mark">N</div>
+        <div>
+          <div class="brand-title">NEELA ADMIN</div>
+          <div class="brand-sub">Event Management &amp; Offline Promotions</div>
+        </div>
+      </div>
+      <h1>Admin Sign In</h1>
+      <p class="desc">Authenticate with your MySQL-backed NEELA Admin credentials. Sessions are secured with JWT over HTTPS.</p>
+
+      <div id="loginError" class="alert-box alert-error" style="display:none;"></div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername">Username or Email</label>
+          <input id="loginUsername" class="input" type="text" autocomplete="username" placeholder="neela_admin" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" class="input" type="password" autocomplete="current-password" placeholder="Enter admin password" required />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary btn-full">Sign In to Admin Console</button>
+      </form>
+
+      <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted);">
+        <span>API: <code id="loginApiLabel" class="mono"></code></span>
+        <span id="loginApiStatus" style="display:inline-flex; align-items:center; gap:6px;"><span class="dot"></span> Checking...</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ADMIN CONSOLE SHELL ================= -->
+  <div id="appShell" class="app-shell">
+    <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-lockup" style="margin-bottom:0;">
+          <div class="brand-mark" style="width:34px;height:34px;font-size:16px;">N</div>
+          <div>
+            <div class="brand-title" style="font-size:16px;">NEELA</div>
+            <div class="brand-sub" style="font-size:11px;">MySQL Admin Console</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-group-label">Operations</div>
+        <button class="nav-item active" data-view="dashboard"><span>Overview Dashboard</span></button>
+        <button class="nav-item" data-view="events"><span>Event Bookings</span><span id="badgeEvents" class="nav-badge" style="display:none;">0</span></button>
+        <button class="nav-item" data-view="promotions"><span>Neela Promotions</span><span id="badgePromos" class="nav-badge" style="display:none;">0</span></button>
+        <button class="nav-item" data-view="payments"><span>Payment Verification</span><span id="badgePayments" class="nav-badge" style="display:none;">0</span></button>
+        <button class="nav-item" data-view="registrations"><span>Registrations</span></button>
+
+        <div class="nav-group-label">Website &amp; Trust</div>
+        <button class="nav-item" data-view="reviews"><span>Review Moderation</span></button>
+        <button class="nav-item" data-view="portfolio"><span>Portfolio Photos</span></button>
+        <button class="nav-item" data-view="settings"><span>Banner &amp; WhatsApp API</span></button>
+
+        <div class="nav-group-label">Security</div>
+        <button class="nav-item" id="navUsersBtn" data-view="users" style="display:none;"><span>Admin Users</span></button>
+        <button class="nav-item" data-view="logs"><span>Activity Logs</span></button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-pill">
+          <div style="min-width:0;">
+            <div id="adminDisplayName" class="admin-name">Admin</div>
+            <div id="adminRoleLabel" class="admin-role">super_admin</div>
+          </div>
+        </div>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm btn-full">Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="menu-toggle" aria-label="Toggle Menu">&#9776;</button>
+          <h2 id="viewTitle" class="page-title">Overview Dashboard</h2>
+        </div>
+        <div class="toolbar">
+          <span class="status-chip"><span id="apiDot" class="dot"></span><span id="apiStatusText">Connecting...</span></span>
+          <button id="refreshAllBtn" class="btn btn-secondary btn-sm">Refresh Data</button>
+        </div>
+      </header>
+
+      <main class="content-body">
+
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view-panel active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Total Client Inquiries</div>
+              <div id="kpiTotalInquiries" class="kpi-value">0</div>
+              <div class="kpi-sub">Events + Offline Promotions</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Approvals</div>
+              <div id="kpiPendingApprovals" class="kpi-value" style="color:var(--amber);">0</div>
+              <div class="kpi-sub">Awaiting quote &amp; decision</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending Payment UTRs</div>
+              <div id="kpiPendingPayments" class="kpi-value" style="color:#60A5FA;">0</div>
+              <div class="kpi-sub">Awaiting verification</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Approved Pipeline Value</div>
+              <div id="kpiRevenue" class="kpi-value" style="color:var(--green);">&#8377;0</div>
+              <div class="kpi-sub">Confirmed event &amp; promo quotes</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Published Reviews</div>
+              <div id="kpiReviews" class="kpi-value">0</div>
+              <div id="kpiRating" class="kpi-sub">Avg rating: 5.0 / 5</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Quick Actions</div>
+                  <div class="card-sub">Jump directly to pending operational workflows</div>
+                </div>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-primary btn-sm" onclick="switchView('events')">Review Event Requests</button>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('promotions')">Review Promo Requests</button>
+                <button class="btn btn-green btn-sm" onclick="switchView('payments')">Verify Payments</button>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('settings')">Update WhatsApp &amp; Banner</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">Central MySQL Exports (CSV)</div>
+                  <div class="card-sub">Download live database snapshots directly to your computer</div>
+                </div>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-secondary btn-sm" onclick="downloadCsv('events')">Export Events CSV</button>
+                <button class="btn btn-secondary btn-sm" onclick="downloadCsv('promotions')">Export Promotions CSV</button>
+                <button class="btn btn-secondary btn-sm" onclick="downloadCsv('reviews')">Export Reviews CSV</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. EVENT BOOKINGS -->
+        <section id="view-events" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Event Management Requests</div>
+                <div class="card-sub">Approve bookings and set final quotes to unlock client payment &amp; UTR submission</div>
+              </div>
+              <div class="toolbar">
+                <select id="eventStatusFilter" class="select" style="width:auto;padding:8px 12px;">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="downloadCsv('events')">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Client &amp; Contact</th>
+                    <th>Event Details</th>
+                    <th>Budget / Quote</th>
+                    <th>Approval</th>
+                    <th>Payment &amp; Reg No.</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="eventsTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading event requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. NEELA PROMOTIONS -->
+        <section id="view-promotions" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Neela Offline Promotion Requests</div>
+                <div class="card-sub">Product launches, college admission drives, roadshows &amp; mall activations</div>
+              </div>
+              <div class="toolbar">
+                <select id="promoStatusFilter" class="select" style="width:auto;padding:8px 12px;">
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Active">Active</option>
+                  <option value="Completed">Completed</option>
+                </select>
+                <button class="btn btn-secondary btn-sm" onclick="downloadCsv('promotions')">Export CSV</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Brand / College</th>
+                    <th>Campaign Scope</th>
+                    <th>Budget / Quote</th>
+                    <th>Approval</th>
+                    <th>Payment &amp; Reg No.</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="promosTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading promotion requests...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. PAYMENT VERIFICATION -->
+        <section id="view-payments" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Payment UTR Verification &amp; Registration Issuance</div>
+                <div class="card-sub">Verifying a payment atomically issues a unique <span class="mono">REG-NEELA-XXXXXX</span> number and unlocks the client's PDF receipt</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Request ID</th>
+                    <th>Type</th>
+                    <th>Amount (INR)</th>
+                    <th>UTR / Reference</th>
+                    <th>Status</th>
+                    <th>Issued Reg No.</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentsTableBody">
+                  <tr><td colspan="7" class="empty-state">Loading payments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. REGISTRATIONS -->
+        <section id="view-registrations" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Verified Registration Numbers</div>
+                <div class="card-sub">Private registration numbers issued after verified payment — never exposed publicly</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Registration No.</th>
+                    <th>Request ID</th>
+                    <th>Client</th>
+                    <th>UTR Reference</th>
+                    <th>Review Status</th>
+                    <th>Issued At</th>
+                  </tr>
+                </thead>
+                <tbody id="registrationsTableBody">
+                  <tr><td colspan="6" class="empty-state">Loading registrations...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. REVIEW MODERATION -->
+        <section id="view-reviews" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Verified Client Reviews Moderation</div>
+                <div class="card-sub">Only reviews set to <strong>Published</strong> appear on the public Portfolio &amp; Reviews page</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="downloadCsv('reviews')">Export CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Review ID</th>
+                    <th>Client &amp; Event</th>
+                    <th>Rating &amp; Comment</th>
+                    <th>Private Reg No.</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="reviewsTableBody">
+                  <tr><td colspan="6" class="empty-state">Loading reviews...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. PORTFOLIO MANAGER -->
+        <section id="view-portfolio" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Upload New Portfolio Photo</div>
+                <div class="card-sub">Images are uploaded to your backend server (<span class="mono">/uploads/</span>) and appear immediately on the Client Website</div>
+              </div>
+            </div>
+            <form id="portfolioForm">
+              <div class="two-col">
+                <div>
+                  <div class="field">
+                    <label for="pfTitle">Project / Event Title</label>
+                    <input id="pfTitle" class="input" type="text" placeholder="e.g., Royal Bengali Wedding — Salt Lake" required />
+                  </div>
+                  <div class="field">
+                    <label for="pfCategory">Category</label>
+                    <select id="pfCategory" class="select" required>
+                      <option value="Event Management">Event Management</option>
+                      <option value="Catering & Manpower">Catering &amp; Manpower</option>
+                      <option value="Neela Promotion">Neela Promotion</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pfLocation">Location</label>
+                    <input id="pfLocation" class="input" type="text" placeholder="e.g., Kolkata, West Bengal" />
+                  </div>
+                </div>
+                <div>
+                  <div class="field">
+                    <label for="pfStat">Highlight Stat (Badge)</label>
+                    <input id="pfStat" class="input" type="text" placeholder="e.g., 650 Guests • 22% Budget Saved" />
+                  </div>
+                  <div class="field">
+                    <label for="pfFile">Upload Image (JPG / PNG / WEBP, max 5MB)</label>
+                    <input id="pfFile" class="input" type="file" accept="image/jpeg,image/png,image/webp" required />
+                  </div>
+                  <div class="field">
+                    <label for="pfDesc">Short Description</label>
+                    <input id="pfDesc" class="input" type="text" placeholder="Brief highlight of execution &amp; impact" />
+                  </div>
+                </div>
+              </div>
+              <button id="pfSubmitBtn" type="submit" class="btn btn-primary">Publish to Portfolio</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Published Portfolio Gallery</div>
+                <div class="card-sub">Live items served from MySQL</div>
+              </div>
+            </div>
+            <div id="portfolioGrid" class="portfolio-grid">
+              <div class="empty-state">Loading portfolio...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. SITE SETTINGS & WHATSAPP API -->
+        <section id="view-settings" class="view-panel">
+          <form id="settingsForm">
+            <div class="two-col">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">Promotional Banner &amp; Discount Control</div>
+                    <div class="card-sub">Updates the top announcement strip on the live Client Website</div>
+                  </div>
+                </div>
+                <div class="switch-row">
+                  <div>
+                    <div style="font-size:14px;font-weight:600;">Show Promotional Banner</div>
+                    <div style="font-size:12px;color:var(--muted);">Toggle visibility on the Client Website</div>
+                  </div>
+                  <input id="setBannerActive" type="checkbox" style="width:20px;height:20px;accent-color:var(--accent);cursor:pointer;" />
+                </div>
+                <div class="field">
+                  <label for="setDiscountBadge">Discount Badge Text</label>
+                  <input id="setDiscountBadge" class="input" type="text" placeholder="e.g., FLAT 15% OFF" />
+                </div>
+                <div class="field">
+                  <label for="setAnnouncement">Announcement Message</label>
+                  <textarea id="setAnnouncement" class="textarea" placeholder="Seasonal wedding &amp; college admission offer..."></textarea>
+                </div>
+                <div class="field">
+                  <label for="setHeroSubtitle">Hero Subtitle</label>
+                  <textarea id="setHeroSubtitle" class="textarea" placeholder="Primary value proposition on homepage..."></textarea>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <div class="card-title">WhatsApp Free Consultancy API</div>
+                    <div class="card-sub">Paste your WhatsApp API endpoint (e.g., <span class="mono">https://wa.me/91XXXXXXXXXX</span>)</div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="setWaBase">WhatsApp API Base URL (HTTPS required)</label>
+                  <input id="setWaBase" class="input mono" type="url" placeholder="https://wa.me/919830000000" required />
+                </div>
+                <div class="field">
+                  <label for="setWaDisplay">Display Phone Number</label>
+                  <input id="setWaDisplay" class="input" type="text" placeholder="+91 98300 00000" />
+                </div>
+                <div class="field">
+                  <label for="setWaText">Default Pre-filled Consultation Message</label>
+                  <textarea id="setWaText" class="textarea" placeholder="Hello NEELA team! I would like a free consultation for..."></textarea>
+                </div>
+                <div class="field">
+                  <label for="setOfficeInfo">Office Location &amp; Service Area</label>
+                  <input id="setOfficeInfo" class="input" type="text" placeholder="Kolkata &amp; Across West Bengal • Mon–Sun 9 AM – 9 PM" />
+                </div>
+                <div class="alert-box alert-info" style="margin-bottom:0;">
+                  <strong>Live WhatsApp Link Preview:</strong><br />
+                  <span id="waPreviewUrl" class="mono" style="word-break:break-all;font-size:11.5px;"></span>
+                </div>
+              </div>
+            </div>
+            <button id="saveSettingsBtn" type="submit" class="btn btn-primary">Save Settings to MySQL</button>
+          </form>
+        </section>
+
+        <!-- 8.5 ADMIN USERS (super_admin ONLY) -->
+        <section id="view-users" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Create Admin / Moderator Account</div>
+                <div class="card-sub">Protected server-side: only <span class="mono">super_admin</span> can manage accounts.</div>
+              </div>
+            </div>
+            <form id="createAdminForm">
+              <div class="two-col">
+                <div class="field"><label>Username</label><input id="newAdminUser" class="input" required placeholder="ops_admin" /></div>
+                <div class="field"><label>Email</label><input id="newAdminEmail" class="input" type="email" required placeholder="ops@neelaevents.in" /></div>
+                <div class="field"><label>Full Name</label><input id="newAdminName" class="input" required placeholder="Operations Manager" /></div>
+                <div class="field"><label>Role</label><select id="newAdminRole" class="select"><option value="moderator">Moderator (Reviews &amp; Read)</option><option value="admin">Admin (Operations &amp; Payments)</option></select></div>
+              </div>
+              <div class="field"><label>Temporary Password (min 12 chars)</label><input id="newAdminPass" class="input" type="password" minlength="12" required /></div>
+              <button type="submit" class="btn btn-primary btn-sm">Create Account</button>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Admin Accounts</div><div class="card-sub">Password hashes are never returned by the API.</div></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Username</th><th>Full Name</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="usersTableBody"><tr><td colspan="6" class="empty-state">Loading...</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <!-- 9. ACTIVITY LOGS -->
+        <section id="view-logs" class="view-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Security &amp; Audit Activity Logs</div>
+                <div class="card-sub">Latest 100 recorded admin and client actions in MySQL</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>IP Address</th>
+                  </tr>
+                </thead>
+                <tbody id="logsTableBody">
+                  <tr><td colspan="5" class="empty-state">Loading activity logs...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= BOOKING DECISION MODAL ================= -->
+  <div id="decisionModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="modalTitle" style="font-size:17px;font-weight:700;">Update Booking</h3>
+        <button class="modal-close" onclick="closeDecisionModal()">&times;</button>
+      </div>
+      <form id="decisionForm">
+        <input type="hidden" id="decType" />
+        <input type="hidden" id="decCode" />
+        <div class="field">
+          <label for="decStatus">Approval Status</label>
+          <select id="decStatus" class="select" required>
+            <option value="Approved">Approved (Unlock Client Payment)</option>
+            <option value="Pending">Pending</option>
+            <option value="Rejected">Rejected</option>
+            <option value="Active">Active</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="decQuote">Approved Quote Amount (INR)</label>
+          <input id="decQuote" class="input" type="number" min="0" step="100" required />
+        </div>
+        <div class="field">
+          <label for="decNotes">Admin Notes (visible in Track &amp; Pay)</label>
+          <textarea id="decNotes" class="textarea" placeholder="Package inclusions, advance terms, or remarks..."></textarea>
+        </div>
+        <div class="toolbar" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeDecisionModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PAYMENT VERIFY MODAL ================= -->
+  <div id="verifyModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size:17px;font-weight:700;">Verify Client Payment</h3>
+        <button class="modal-close" onclick="closeVerifyModal()">&times;</button>
+      </div>
+      <form id="verifyForm">
+        <input type="hidden" id="verPayId" />
+        <p id="verSummary" style="font-size:13px;color:var(--muted);margin-bottom:16px;line-height:1.5;"></p>
+        <div class="field">
+          <label for="verStatus">Verification Decision</label>
+          <select id="verStatus" class="select" required>
+            <option value="Verified">Verify Payment &amp; Issue Registration Number</option>
+            <option value="Rejected">Reject UTR (Allow Client to Re-submit)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Payment Stage</label>
+          <p class="text-sm text-slate-300">The submitted payment stage is fixed by the booking system and cannot be changed during verification.</p>
+        </div>
+        <div class="field">
+          <label for="verNotes">Verification Notes (optional)</label>
+          <input id="verNotes" class="input" type="text" placeholder="Matched against bank statement" />
+        </div>
+        <div class="toolbar" style="justify-content:flex-end;">
+          <button type="button" class="btn btn-secondary" onclick="closeVerifyModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm Decision</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API_BASE = ((window.NEELA_CONFIG && window.NEELA_CONFIG.API_BASE_URL) || 'http://localhost:5000').replace(/\/+$/, '');
+    const TOKEN_KEY = 'neela_admin_jwt';
+
+    const state = {
+      token: sessionStorage.getItem(TOKEN_KEY) || '',
+      admin: null,
+      events: [],
+      promotions: [],
+      payments: [],
+      registrations: [],
+      reviews: [],
+      portfolio: [],
+      logs: []
+    };
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtInr(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN');
+    }
+
+    function fmtDate(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d).slice(0, 10);
+      return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function fmtDateTime(d) {
+      if (!d) return '—';
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d);
+      return dt.toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function resolveImg(url) {
+      if (!url) return './assets/img/wedding.jpg';
+      if (/^https?:\/\//i.test(url)) return url;
+      if (/^(javascript|data|vbscript):/i.test(url)) return './assets/img/wedding.jpg';
+      if (url.startsWith('/uploads/')) return API_BASE + url;
+      return url;
+    }
+
+    function statusBadge(val) {
+      const s = String(val || 'Pending');
+      let cls = 'badge-muted';
+      if (/approved|verified|published|paid|completed|active/i.test(s)) cls = 'badge-approved';
+      else if (/pending|ready/i.test(s)) cls = 'badge-pending';
+      else if (/rejected|hidden/i.test(s)) cls = 'badge-rejected';
+      return `<span class="badge ${cls}">${esc(s)}</span>`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg, type = 'success') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const headers = Object.assign({}, opts.headers || {});
+      if (state.token) headers['Authorization'] = `Bearer ${state.token}`;
+      if (opts.body && !(opts.body instanceof FormData) && !headers['Content-Type']) {
+        headers['Content-Type'] = 'application/json';
+      }
+      const res = await fetch(`${API_BASE}${path}`, Object.assign({}, opts, { headers }));
+      if (res.status === 401) {
+        logout(true);
+        throw new Error('Session expired. Please sign in again.');
+      }
+      const isJson = (res.headers.get('content-type') || '').includes('application/json');
+      const data = isJson ? await res.json() : await res.text();
+      if (!res.ok) {
+        const msg = (data && data.error) ? data.error : `Request failed (${res.status})`;
+        throw new Error(msg);
+      }
+      return data;
+    }
+
+    async function checkBackendHealth() {
+      const loginStatus = document.getElementById('loginApiStatus');
+      const apiDot = document.getElementById('apiDot');
+      const apiText = document.getElementById('apiStatusText');
+      try {
+        const res = await fetch(`${API_BASE}/api/health`);
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        const online = data && data.status === 'ok';
+        loginStatus.innerHTML = `<span class="dot ${online ? 'online' : 'offline'}"></span> ${online ? 'Backend Online' : 'DB Issue'}`;
+        apiDot.className = `dot ${online ? 'online' : 'offline'}`;
+        apiText.textContent = online ? 'MySQL Backend Online' : 'Backend Degraded';
+      } catch {
+        loginStatus.innerHTML = `<span class="dot offline"></span> Backend Offline`;
+        apiDot.className = 'dot offline';
+        apiText.textContent = 'Backend Offline (Check PC)';
+      }
+    }
+
+    // ================= AUTH =================
+    document.getElementById('loginApiLabel').textContent = API_BASE;
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+      errEl.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing in...';
+      try {
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        state.token = data.token;
+        state.admin = data.admin;
+        sessionStorage.setItem(TOKEN_KEY, data.token);
+        enterConsole();
+      } catch (err) {
+        errEl.textContent = err.message || 'Unable to connect to backend server.';
+        errEl.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In to Admin Console';
+      }
+    });
+
+    async function logout(silent = false) {
+      const oldToken = state.token;
+      state.token = '';
+      state.admin = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      if (oldToken && !silent) {
+        try {
+          await fetch(`${API_BASE}/api/auth/logout`, {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${oldToken}` }
+          });
+        } catch {}
+      }
+      document.getElementById('appShell').classList.remove('active');
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('loginPassword').value = '';
+      if (!silent) showToast('Signed out securely.');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => logout(false));
+
+    async function enterConsole() {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').classList.add('active');
+      if (state.admin) {
+        document.getElementById('adminDisplayName').textContent = state.admin.fullName || state.admin.username;
+        document.getElementById('adminRoleLabel').textContent = state.admin.role || 'admin';
+        document.getElementById('navUsersBtn').style.display = state.admin.role === 'super_admin' ? 'flex' : 'none';
+      }
+      await refreshAllData();
+    }
+
+    // ================= NAVIGATION =================
+    const viewTitles = {
+      dashboard: 'Overview Dashboard',
+      events: 'Event Bookings',
+      promotions: 'Neela Promotions',
+      payments: 'Payment Verification',
+      registrations: 'Verified Registrations',
+      reviews: 'Review Moderation',
+      portfolio: 'Portfolio Photos',
+      settings: 'Banner & WhatsApp API Settings',
+      users: 'Admin Users & RBAC',
+      logs: 'Activity Logs'
+    };
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view-panel').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.remove('active'));
+      const panel = document.getElementById(`view-${viewId}`);
+      if (panel) panel.classList.add('active');
+      const navBtn = document.querySelector(`.nav-item[data-view="${viewId}"]`);
+      if (navBtn) navBtn.classList.add('active');
+      document.getElementById('viewTitle').textContent = viewTitles[viewId] || 'Admin Console';
+      closeSidebar();
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('open');
+    }
+    document.getElementById('menuToggle').addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+    });
+    overlay.addEventListener('click', closeSidebar);
+
+    // ================= DATA LOADING =================
+    async function refreshAllData() {
+      await checkBackendHealth();
+      try {
+        await Promise.all([
+          loadDashboard(),
+          loadEvents(),
+          loadPromotions(),
+          loadPayments(),
+          loadRegistrations(),
+          loadReviews(),
+          loadPortfolio(),
+          loadSettings(),
+          loadLogs(),
+          loadUsers()
+        ]);
+      } catch (err) {
+        showToast(err.message || 'Error refreshing data', 'error');
+      }
+    }
+
+    document.getElementById('refreshAllBtn').addEventListener('click', () => {
+      refreshAllData().then(() => showToast('Synced with MySQL backend.'));
+    });
+
+    async function loadDashboard() {
+      const d = await apiFetch('/api/admin/dashboard');
+      document.getElementById('kpiTotalInquiries').textContent = d.totalInquiries;
+      document.getElementById('kpiPendingApprovals').textContent = d.pendingApprovals;
+      document.getElementById('kpiPendingPayments').textContent = d.pendingPayments;
+      document.getElementById('kpiRevenue').textContent = fmtInr(d.totalApprovedRevenue);
+      document.getElementById('kpiReviews').textContent = `${d.publishedReviews} / ${d.totalReviews}`;
+      document.getElementById('kpiRating').textContent = `Avg rating: ${Number(d.avgRating || 5).toFixed(1)} / 5`;
+
+      const payBadge = document.getElementById('badgePayments');
+      if (d.pendingPayments > 0) { payBadge.textContent = d.pendingPayments; payBadge.style.display = 'inline-block'; }
+      else { payBadge.style.display = 'none'; }
+    }
+
+    async function loadEvents() {
+      const status = document.getElementById('eventStatusFilter').value;
+      const res = await apiFetch(`/api/admin/events?status=${encodeURIComponent(status)}`);
+      state.events = res.data || [];
+      const pendingCount = state.events.filter((r) => r.approval_status === 'Pending').length;
+      const badge = document.getElementById('badgeEvents');
+      if (status === 'All') {
+        badge.textContent = pendingCount;
+        badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      }
+      const tbody = document.getElementById('eventsTableBody');
+      if (!state.events.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No event requests found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.events.map((e) => `
+        <tr>
+          <td><div class="mono" style="font-weight:700;">${esc(e.request_code)}</div><div style="font-size:11.5px;color:var(--muted);">${fmtDate(e.submitted_at)}</div></td>
+          <td><strong>${esc(e.client_name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(e.phone)}</div><div style="font-size:11.5px;color:var(--muted);">${esc(e.email || '')}</div></td>
+          <td><strong>${esc(e.event_type)}</strong><div style="font-size:12px;color:var(--muted);">${fmtDate(e.event_date)} • ${esc(e.location_venue || e.venue || '')}</div><div style="font-size:11.5px;color:var(--muted);">Guests: ${esc(e.expected_guests)}</div></td>
+          <td><div>Est: ${fmtInr(e.estimated_budget_inr)}</div><div style="font-weight:700;color:var(--green);">Quote: ${fmtInr(e.approved_quote_inr)}</div></td>
+          <td>${statusBadge(e.approval_status)}</td>
+          <td>${statusBadge(e.payment_status)}${e.registrationNo ? `<div class="mono" style="margin-top:4px;font-size:11.5px;color:#60A5FA;">${esc(e.registrationNo)}</div>` : ''}${e.paymentRef ? `<div style="font-size:11px;color:var(--muted);">UTR: ${esc(e.paymentRef)}</div>` : ''}</td>
+          <td><button class="btn btn-primary btn-sm" onclick="openDecisionModal('event','${esc(e.request_code)}')">Review / Quote</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('eventStatusFilter').addEventListener('change', loadEvents);
+
+    async function loadPromotions() {
+      const status = document.getElementById('promoStatusFilter').value;
+      const res = await apiFetch(`/api/admin/promotions?status=${encodeURIComponent(status)}`);
+      state.promotions = res.data || [];
+      const pendingCount = state.promotions.filter((r) => r.approval_status === 'Pending').length;
+      const badge = document.getElementById('badgePromos');
+      if (status === 'All') {
+        badge.textContent = pendingCount;
+        badge.style.display = pendingCount > 0 ? 'inline-block' : 'none';
+      }
+      const tbody = document.getElementById('promosTableBody');
+      if (!state.promotions.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No promotion requests found.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.promotions.map((p) => `
+        <tr>
+          <td><div class="mono" style="font-weight:700;">${esc(p.request_code)}</div><div style="font-size:11.5px;color:var(--muted);">${fmtDate(p.submitted_at)}</div></td>
+          <td><strong>${esc(p.client_or_brand_name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(p.contact_person)} • ${esc(p.phone)}</div></td>
+          <td><strong>${esc(p.promotion_category)}</strong><div style="font-size:12px;color:var(--muted);">${esc(p.target_locations)}</div><div style="font-size:11.5px;color:var(--muted);">${fmtDate(p.start_date)} • ${esc(p.duration_days)}d • ${esc(p.manpower_needed)} staff</div></td>
+          <td><div>Est: ${fmtInr(p.estimated_budget_inr)}</div><div style="font-weight:700;color:var(--green);">Quote: ${fmtInr(p.approved_quote_inr)}</div></td>
+          <td>${statusBadge(p.approval_status)}</td>
+          <td>${statusBadge(p.payment_status)}${p.registrationNo ? `<div class="mono" style="margin-top:4px;font-size:11.5px;color:#60A5FA;">${esc(p.registrationNo)}</div>` : ''}${p.paymentRef ? `<div style="font-size:11px;color:var(--muted);">UTR: ${esc(p.paymentRef)}</div>` : ''}</td>
+          <td><button class="btn btn-primary btn-sm" onclick="openDecisionModal('promotion','${esc(p.request_code)}')">Review / Quote</button></td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('promoStatusFilter').addEventListener('change', loadPromotions);
+
+    async function loadPayments() {
+      const res = await apiFetch('/api/admin/payments');
+      state.payments = res.data || [];
+      const tbody = document.getElementById('paymentsTableBody');
+      if (!state.payments.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-state">No payment submissions yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.payments.map((p) => `
+        <tr>
+          <td class="mono" style="font-weight:700;">${esc(p.request_code)}</td>
+          <td style="text-transform:capitalize;">${esc(p.booking_type)}</td>
+          <td style="font-weight:700;">${fmtInr(p.amount_inr)}<div style="font-size:11.5px;color:var(--muted);">${esc(p.payment_method)}</div></td>
+          <td class="mono">${esc(p.utr_reference)}<div style="font-size:11px;color:var(--muted);">${fmtDateTime(p.submitted_at)}</div></td>
+          <td>${statusBadge(p.verification_status)}</td>
+          <td class="mono" style="color:#60A5FA;">${esc(p.registrationNo || '—')}</td>
+          <td>
+            ${p.verification_status === 'Pending Verification'
+              ? `<button class="btn btn-green btn-sm" onclick="openVerifyModal(${p.id})">Verify / Reject</button>`
+              : `<span style="font-size:12px;color:var(--muted);">${esc(p.verifiedByUsername || 'Processed')}</span>`}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadRegistrations() {
+      const res = await apiFetch('/api/admin/registrations');
+      state.registrations = res.data || [];
+      const tbody = document.getElementById('registrationsTableBody');
+      if (!state.registrations.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No registration numbers issued yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.registrations.map((r) => `
+        <tr>
+          <td class="mono" style="font-weight:700;color:#60A5FA;">${esc(r.registration_number)}</td>
+          <td class="mono">${esc(r.request_code)}</td>
+          <td><strong>${esc(r.clientName)}</strong><div style="font-size:12px;color:var(--muted);">${esc(r.phone)}</div></td>
+          <td class="mono">${esc(r.utrRef || '—')}</td>
+          <td>${r.is_review_used ? '<span class="badge badge-info">Review Submitted</span>' : '<span class="badge badge-muted">Unused</span>'}</td>
+          <td>${fmtDateTime(r.issued_at)}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadReviews() {
+      const res = await apiFetch('/api/admin/reviews');
+      state.reviews = res.data || [];
+      const tbody = document.getElementById('reviewsTableBody');
+      if (!state.reviews.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">No client reviews submitted yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.reviews.map((rev) => `
+        <tr>
+          <td class="mono">${esc(rev.review_code)}<div style="font-size:11px;color:var(--muted);">${fmtDate(rev.submitted_at)}</div></td>
+          <td><strong>${esc(rev.client_name)}</strong><div style="font-size:12px;color:var(--muted);">${esc(rev.event_or_campaign_name)}</div><div style="font-size:11px;color:var(--muted);">${esc(rev.service_type)}</div></td>
+          <td style="max-width:340px;"><div style="color:var(--amber);margin-bottom:4px;">${'★'.repeat(Number(rev.rating || 5))}${'☆'.repeat(5 - Number(rev.rating || 5))}</div><div style="font-size:12.5px;line-height:1.45;">${esc(rev.feedback_comment)}</div></td>
+          <td class="mono" style="font-size:12px;color:var(--muted);">${esc(rev.registrationNo || '—')}</td>
+          <td>${statusBadge(rev.display_status)}</td>
+          <td>
+            <div class="toolbar" style="gap:6px;">
+              ${rev.display_status !== 'Published' ? `<button class="btn btn-green btn-sm" onclick="moderateReview(${rev.id},'Published')">Publish</button>` : ''}
+              ${rev.display_status !== 'Hidden' ? `<button class="btn btn-amber btn-sm" onclick="moderateReview(${rev.id},'Hidden')">Hide</button>` : ''}
+              <button class="btn btn-red btn-sm" onclick="deleteReview(${rev.id})">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadPortfolio() {
+      const res = await apiFetch('/api/admin/portfolio');
+      state.portfolio = res.data || [];
+      const grid = document.getElementById('portfolioGrid');
+      if (!state.portfolio.length) {
+        grid.innerHTML = '<div class="empty-state">No portfolio photos published yet.</div>';
+        return;
+      }
+      grid.innerHTML = state.portfolio.map((item) => `
+        <article class="portfolio-card">
+          <img src="${esc(resolveImg(item.image_url))}" alt="${esc(item.title)}" loading="lazy" />
+          <div class="portfolio-card-body">
+            <span class="badge badge-info" style="align-self:flex-start;">${esc(item.category)}</span>
+            <div class="portfolio-card-title">${esc(item.title)}</div>
+            <div class="portfolio-card-meta">${esc(item.location || 'West Bengal')}${item.highlight_stat ? ' • ' + esc(item.highlight_stat) : ''}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;flex:1;">${esc(item.description || '')}</div>
+            <button class="btn btn-red btn-sm" style="margin-top:8px;" onclick="deletePortfolio(${item.id})">Remove Photo</button>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    async function loadSettings() {
+      const sResp = await apiFetch('/api/public/settings');
+      const s = sResp.settings || sResp || {};
+      document.getElementById('setBannerActive').checked = !!s.bannerActive;
+      document.getElementById('setDiscountBadge').value = s.discountBadge || '';
+      document.getElementById('setAnnouncement').value = s.announcementText || '';
+      document.getElementById('setHeroSubtitle').value = s.heroSubtitle || '';
+      document.getElementById('setWaBase').value = s.whatsappApiBase || '';
+      document.getElementById('setWaDisplay').value = s.whatsappDisplay || '';
+      document.getElementById('setWaText').value = s.whatsappDefaultText || '';
+      document.getElementById('setOfficeInfo').value = s.officeInfo || '';
+      updateWaPreview();
+    }
+
+    async function loadLogs() {
+      const res = await apiFetch('/api/admin/logs');
+      state.logs = res.data || [];
+      const tbody = document.getElementById('logsTableBody');
+      if (!state.logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No activity logs recorded yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = state.logs.map((l) => `
+        <tr>
+          <td style="white-space:nowrap;">${fmtDateTime(l.created_at)}</td>
+          <td>${l.actor_type === 'admin' ? `<span class="badge badge-info">${esc(l.adminUsername || 'admin')}</span>` : '<span class="badge badge-muted">client</span>'}</td>
+          <td class="mono" style="font-weight:600;">${esc(l.action)}</td>
+          <td>${esc(l.entity_type || '')} ${l.entity_code ? `<span class="mono">(${esc(l.entity_code)})</span>` : ''}</td>
+          <td class="mono" style="color:var(--muted);">${esc(l.ip_address || '—')}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ================= MODALS & ACTIONS =================
+    function openDecisionModal(type, code) {
+      const list = type === 'event' ? state.events : state.promotions;
+      const item = list.find((r) => r.request_code === code);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = `Review ${code}`;
+      document.getElementById('decType').value = type;
+      document.getElementById('decCode').value = code;
+      document.getElementById('decStatus').value = item.approval_status === 'Pending' ? 'Approved' : item.approval_status;
+      const fallbackBudget = type === 'event' ? item.estimated_budget_inr : item.estimated_budget_inr;
+      document.getElementById('decQuote').value = Number(item.approved_quote_inr || fallbackBudget || 0);
+      document.getElementById('decNotes').value = item.admin_notes || '';
+      document.getElementById('decisionModal').classList.add('open');
+    }
+
+    function closeDecisionModal() {
+      document.getElementById('decisionModal').classList.remove('open');
+    }
+
+    document.getElementById('decisionForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('decType').value;
+      const code = document.getElementById('decCode').value;
+      const approvalStatus = document.getElementById('decStatus').value;
+      const approvedQuote = Number(document.getElementById('decQuote').value || 0);
+      const adminNotes = document.getElementById('decNotes').value.trim();
+      try {
+        const res = await apiFetch(`/api/admin/bookings/${type}/${encodeURIComponent(code)}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ approvalStatus, approvedQuote, adminNotes })
+        });
+        closeDecisionModal();
+        showToast(res.message || 'Booking updated.');
+        await Promise.all([loadDashboard(), loadEvents(), loadPromotions(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    function openVerifyModal(paymentId) {
+      const p = state.payments.find((x) => x.id === paymentId);
+      if (!p) return;
+      document.getElementById('verPayId').value = paymentId;
+      document.getElementById('verSummary').innerHTML =
+        `Request <strong class="mono">${esc(p.request_code)}</strong> • Amount <strong>${fmtInr(p.amount_inr)}</strong> • Stage <strong>${esc(p.payment_stage)}</strong> • UTR <strong class="mono">${esc(p.utr_reference)}</strong>`;
+      document.getElementById('verStatus').value = 'Verified';
+      document.getElementById('verNotes').value = '';
+      document.getElementById('verifyModal').classList.add('open');
+    }
+
+    function closeVerifyModal() {
+      document.getElementById('verifyModal').classList.remove('open');
+    }
+
+    document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const id = document.getElementById('verPayId').value;
+      const status = document.getElementById('verStatus').value;
+      const notes = document.getElementById('verNotes').value.trim();
+      try {
+        const res = await apiFetch(`/api/admin/payments/${id}/verify`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status, notes })
+        });
+        closeVerifyModal();
+        showToast(res.message || 'Payment processed.');
+        await Promise.all([loadDashboard(), loadPayments(), loadRegistrations(), loadEvents(), loadPromotions(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+
+    async function moderateReview(id, displayStatus) {
+      try {
+        const res = await apiFetch(`/api/admin/reviews/${id}`, {
+          method: 'PATCH',
+          body: JSON.stringify({ displayStatus })
+        });
+        showToast(res.message);
+        await Promise.all([loadDashboard(), loadReviews(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Permanently delete this review from MySQL?')) return;
+      try {
+        await apiFetch(`/api/admin/reviews/${id}`, { method: 'DELETE' });
+        showToast('Review deleted.');
+        await Promise.all([loadDashboard(), loadReviews(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    document.getElementById('portfolioForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('pfSubmitBtn');
+      const file = document.getElementById('pfFile').files[0];
+      if (!file) return showToast('Please choose an image file.', 'error');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+      try {
+        const fd = new FormData();
+        fd.append('image', file);
+        fd.append('title', document.getElementById('pfTitle').value.trim());
+        fd.append('category', document.getElementById('pfCategory').value);
+        fd.append('location', document.getElementById('pfLocation').value.trim());
+        fd.append('stat', document.getElementById('pfStat').value.trim());
+        fd.append('desc', document.getElementById('pfDesc').value.trim());
+        await apiFetch('/api/admin/portfolio', { method: 'POST', body: fd });
+        e.target.reset();
+        showToast('Portfolio photo uploaded and published.');
+        await Promise.all([loadPortfolio(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Publish to Portfolio';
+      }
+    });
+
+    async function deletePortfolio(id) {
+      if (!confirm('Remove this photo from the portfolio?')) return;
+      try {
+        await apiFetch(`/api/admin/portfolio/${id}`, { method: 'DELETE' });
+        showToast('Portfolio item removed.');
+        await Promise.all([loadPortfolio(), loadLogs()]);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function updateWaPreview() {
+      const base = document.getElementById('setWaBase').value.trim();
+      const text = document.getElementById('setWaText').value.trim();
+      if (!base) {
+        document.getElementById('waPreviewUrl').textContent = '—';
+        return;
+      }
+      const sep = base.includes('?') ? '&' : '?';
+      document.getElementById('waPreviewUrl').textContent = text ? `${base}${sep}text=${encodeURIComponent(text)}` : base;
+    }
+    document.getElementById('setWaBase').addEventListener('input', updateWaPreview);
+    document.getElementById('setWaText').addEventListener('input', updateWaPreview);
+
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('saveSettingsBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+      try {
+        await apiFetch('/api/admin/settings', {
+          method: 'PUT',
+          body: JSON.stringify({
+            bannerActive: document.getElementById('setBannerActive').checked,
+            discountBadge: document.getElementById('setDiscountBadge').value.trim(),
+            announcementText: document.getElementById('setAnnouncement').value.trim(),
+            heroSubtitle: document.getElementById('setHeroSubtitle').value.trim(),
+            whatsappApiBase: document.getElementById('setWaBase').value.trim(),
+            whatsappDisplay: document.getElementById('setWaDisplay').value.trim(),
+            whatsappDefaultText: document.getElementById('setWaText').value.trim(),
+            officeInfo: document.getElementById('setOfficeInfo').value.trim()
+          })
+        });
+        showToast('Settings saved! Client Website updates immediately.');
+        await loadLogs();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Settings to MySQL';
+      }
+    });
+
+    async function downloadCsv(type) {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/export/${type}`, {
+          headers: { 'Authorization': `Bearer ${state.token}` }
+        });
+        if (!res.ok) throw new Error('Export failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `neela_${type}_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded neela_${type} CSV.`);
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function loadUsers() {
+      if (!state.admin || state.admin.role !== 'super_admin') return;
+      try {
+        const res = await apiFetch('/api/admin/users');
+        const rows = res.data || [];
+        const tbody = document.getElementById('usersTableBody');
+        tbody.innerHTML = rows.length ? rows.map((u) => `
+          <tr>
+            <td class="mono">${esc(u.username)}</td>
+            <td>${esc(u.fullName)}</td>
+            <td>${esc(u.email)}</td>
+            <td><span class="badge badge-info">${esc(u.role)}</span></td>
+            <td>${u.isActive ? '<span class="badge badge-approved">Active</span>' : '<span class="badge badge-rejected">Inactive</span>'}</td>
+            <td>${u.id !== state.admin.id ? `<button class="btn btn-secondary btn-sm" onclick="toggleAdminActive(${u.id}, ${u.isActive ? 'false' : 'true'})">${u.isActive ? 'Deactivate' : 'Activate'}</button>` : '<span class="badge badge-muted">You</span>'}</td>
+          </tr>
+        `).join('') : '<tr><td colspan="6" class="empty-state">No admin accounts found.</td></tr>';
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+    async function toggleAdminActive(id, nextActive) {
+      try {
+        await apiFetch(`/api/admin/users/${id}`, { method: 'PATCH', body: JSON.stringify({ isActive: nextActive }) });
+        showToast(nextActive ? 'Account activated.' : 'Account deactivated & sessions revoked.');
+        await Promise.all([loadUsers(), loadLogs()]);
+      } catch (err) { showToast(err.message, 'error'); }
+    }
+    document.getElementById('createAdminForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await apiFetch('/api/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: document.getElementById('newAdminUser').value.trim(),
+            email: document.getElementById('newAdminEmail').value.trim(),
+            fullName: document.getElementById('newAdminName').value.trim(),
+            role: document.getElementById('newAdminRole').value,
+            password: document.getElementById('newAdminPass').value
+          })
+        });
+        e.target.reset();
+        showToast('Admin account created.');
+        await Promise.all([loadUsers(), loadLogs()]);
+      } catch (err) { showToast(err.message, 'error'); }
+    });
+
+    // ================= BOOTSTRAP =================
+    (async function init() {
+      await checkBackendHealth();
+      if (state.token) {
+        try {
+          const me = await apiFetch('/api/auth/me');
+          state.admin = me.admin;
+          await enterConsole();
+          return;
+        } catch {
+          // Token expired or backend unreachable; stay on login screen
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
