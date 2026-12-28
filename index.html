@@ -732,6 +732,7 @@
         </div>
         <div class="toolbar">
           <span class="status-chip"><span id="apiDot" class="dot"></span><span id="apiStatusText">Connecting...</span></span>
+          <a href="https://ishankisku934-cell.github.io/Neela-Promotion-And-Event-Management/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Live Client Site &#8599;</a>
           <button id="refreshAllBtn" class="btn btn-secondary btn-sm">Refresh Data</button>
         </div>
       </header>
@@ -1208,8 +1209,11 @@
           </select>
         </div>
         <div class="field">
-          <label>Payment Stage</label>
-          <p class="text-sm text-slate-300">The submitted payment stage is fixed by the booking system and cannot be changed during verification.</p>
+          <label for="verStage">Payment Stage</label>
+          <select id="verStage" class="select">
+            <option value="Advance Paid">Advance Paid</option>
+            <option value="Paid in Full">Paid in Full</option>
+          </select>
         </div>
         <div class="field">
           <label for="verNotes">Verification Notes (optional)</label>
@@ -1226,7 +1230,9 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    const API_BASE = ((window.NEELA_CONFIG && window.NEELA_CONFIG.API_BASE_URL) || 'http://localhost:5000').replace(/\/+$/, '');
+    const CLOUDFLARE_TUNNEL_URL = 'https://cleveland-pda-rail-getting.trycloudflare.com';
+    const _cfgApi = ((window.NEELA_CONFIG && window.NEELA_CONFIG.API_BASE_URL) || '').trim().replace(/\/+$/, '');
+    const API_BASE = (!_cfgApi || _cfgApi === 'https://api.neela.in') ? CLOUDFLARE_TUNNEL_URL : _cfgApi;
     const TOKEN_KEY = 'neela_admin_jwt';
 
     const state = {
@@ -1705,8 +1711,9 @@
       if (!p) return;
       document.getElementById('verPayId').value = paymentId;
       document.getElementById('verSummary').innerHTML =
-        `Request <strong class="mono">${esc(p.request_code)}</strong> • Amount <strong>${fmtInr(p.amount_inr)}</strong> • Stage <strong>${esc(p.payment_stage)}</strong> • UTR <strong class="mono">${esc(p.utr_reference)}</strong>`;
+        `Request <strong class="mono">${esc(p.request_code)}</strong> • Amount <strong>${fmtInr(p.amount_inr)}</strong> • UTR <strong class="mono">${esc(p.utr_reference)}</strong>`;
       document.getElementById('verStatus').value = 'Verified';
+      document.getElementById('verStage').value = 'Advance Paid';
       document.getElementById('verNotes').value = '';
       document.getElementById('verifyModal').classList.add('open');
     }
@@ -1719,11 +1726,12 @@
       e.preventDefault();
       const id = document.getElementById('verPayId').value;
       const status = document.getElementById('verStatus').value;
+      const paymentStage = document.getElementById('verStage').value;
       const notes = document.getElementById('verNotes').value.trim();
       try {
         const res = await apiFetch(`/api/admin/payments/${id}/verify`, {
           method: 'PATCH',
-          body: JSON.stringify({ status, notes })
+          body: JSON.stringify({ status, paymentStage, notes })
         });
         closeVerifyModal();
         showToast(res.message || 'Payment processed.');
